@@ -1,6 +1,7 @@
-# syntax=docker/dockerfile-upstream:1.4.3
+# syntax=docker/dockerfile-upstream:1.29.0
 
-FROM base
+ARG MAILU_BASE=base
+FROM ${MAILU_BASE}
 
 ARG VERSION
 LABEL version=$VERSION
@@ -11,8 +12,9 @@ COPY roundcube/roundcube.diff /tmp/roundcube.diff
 
 # php83-pecl-imagick php83-pecl-uuid are missing
 RUN set -euxo pipefail \
+  ; apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/v3.22/main/ nginx \
   ; apk add --no-cache \
-    nginx gpg gpg-agent patch gd libsodium \
+    gpg gpg-agent patch gd libsodium \
     aspell-uk aspell-ru aspell-fr aspell-de aspell-en \
   ; apk add --no-cache \
     'php83>=8.3.36-r0' php83-fpm php83-mbstring php83-zip php83-xml php83-simplexml php83-pecl-apcu \
@@ -29,8 +31,10 @@ RUN set -euxo pipefail \
   ; mkdir -p /run/nginx /conf
 
 # roundcube
-ENV ROUNDCUBE_URL=https://github.com/roundcube/roundcubemail/releases/download/1.6.21/roundcubemail-1.6.21-complete.tar.gz
-ENV CARDDAV_URL=https://github.com/mstilkerich/rcmcarddav/releases/download/v5.1.3/carddav-v5.1.3.tar.gz
+ENV ROUNDCUBE_VERSION=1.6.22
+ENV ROUNDCUBE_URL=https://github.com/roundcube/roundcubemail/releases/download/${ROUNDCUBE_VERSION}/roundcubemail-${ROUNDCUBE_VERSION}-complete.tar.gz
+ENV CARDDAV_VERSION=5.1.5
+ENV CARDDAV_URL=https://github.com/mstilkerich/rcmcarddav/releases/download/v${CARDDAV_VERSION}/carddav-v${CARDDAV_VERSION}.tar.gz
 
 RUN set -euxo pipefail \
   ; cd /var/www \
@@ -55,7 +59,8 @@ COPY roundcube/config/config.inc.carddav.php /var/www/roundcube/plugins/carddav/
 
 # snappymail
 
-ENV SNAPPYMAIL_URL=https://github.com/the-djmaze/snappymail/releases/download/v3.0.0/snappymail-3.0.0.tar.gz
+ENV SNAPPYMAIL_VERSION=3.1.4
+ENV SNAPPYMAIL_URL=https://github.com/the-djmaze/snappymail/releases/download/v${SNAPPYMAIL_VERSION}/snappymail-${SNAPPYMAIL_VERSION}.tar.gz
 
 RUN set -euxo pipefail \
   ; mkdir  /var/www/snappymail \
