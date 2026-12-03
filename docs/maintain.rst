@@ -18,6 +18,25 @@ simply pull the latest images and recreate the containers :
   docker compose down
   docker compose up -d
 
+Verifying post-quantum TLS
+--------------------------
+
+The front container offers hybrid X25519MLKEM768 key exchange with TLS 1.3
+on all of its TLS ports, protecting connections against
+harvest-now, decrypt-later attacks. Clients without hybrid support still use
+classical key exchange, and certificates do not need to change.
+
+From a machine with OpenSSL 3.5 or newer:
+
+.. code-block:: bash
+
+  openssl s_client -connect mail.example.org:993 -tls1_3 -groups X25519MLKEM768 -brief </dev/null
+  openssl s_client -connect mail.example.org:587 -starttls smtp -tls1_3 -groups X25519MLKEM768 -brief </dev/null
+
+The output should report ``Negotiated TLS1.3 group: X25519MLKEM768``.
+This covers connections to Mailu only: outgoing mail, certificate signatures
+and DKIM still use classical cryptography.
+
 Monitoring the mail server
 --------------------------
 
